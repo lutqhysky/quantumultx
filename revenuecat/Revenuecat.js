@@ -1,7 +1,7 @@
 /*************************************
 项目名称：RevenueCat 全能解锁 (2026 工业级重构版 · 修复版)
-版本：2026-11-28 17:48（精简发布版）
-规则：457 条精确规则（部分来自上游导入，标未核实）
+版本：2026-11-29 08:37（精简发布版）
+规则：458 条精确规则（部分来自上游导入，标未核实）
 行为：无本地规则时请求真实 offerings 反推权益名与 product id，从全部可用包各推
       一个候选名（去重，最多 4 个）+ token.pro 回退名，最多注 5 个名；注入的产品
       仍只有最优包一个；盲猜回退只注一个最可能权益名；终身写 non_subscriptions、
@@ -891,7 +891,8 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: '谜底时钟',                   name: 'Entitlement.Pro',        id: 'tech.miidii.MDClock.pro',                                   type: 'lifetime',     strict: false, verified: false },
         { match: '谜底黑胶',                   name: 'Entitlement.Pro',        id: 'tech.miidii.MDVinyl.lifetime',                              type: 'lifetime',     strict: false, verified: false },
         { match: '资源搬运大师',                 name: 'SaveTikYoutu_common',    id: 'LifetimeSubscription',                                      type: 'lifetime',     strict: false, verified: false },
-        { match: '车票票',                    name: 'vip+watch_vip',          id: 'eticket_with_watch_life_a',                                 type: 'lifetime',     strict: false, verified: false }
+        { match: '车票票',                    name: 'vip+watch_vip',          id: 'eticket_with_watch_life_a',                                 type: 'lifetime',     strict: false, verified: false },
+        { match: 'com.techkitlabs.movieparadise', name: 'Premium', id: 'com.techkitlabs.movieparadise.premium.lifetime', type: 'lifetime', strict: false, verified: false }
     ];
 
     // 正则元字符转义；strict 模式加词边界，避免 'Law' 误杀 'Flawless'
