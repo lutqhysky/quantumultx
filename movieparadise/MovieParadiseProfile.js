@@ -1,18 +1,27 @@
-// Movie Paradise 会员状态改写（2026-11-29）
+// Movie Paradise 会员状态改写（2026-11-29，v2）
 // 原因：RevenueCat 注入只改了本机 SDK 看到的订阅，Movie Paradise 自己的
-// 服务器（api.movieparadise.app）仍返回 subscriptionStatus=expired、
-// premiumOption=none，个人页皇冠按服务器状态画，所以一直不显示。
-// 本脚本改写 /v1/auth/profile 的响应，把服务器状态改成终身会员。
-// 只改三个字段，其余原样放行；解析失败时原样返回。
+// 服务器（api.movieparadise.app）仍返回未会员，个人页皇冠按服务器状态画。
+// 两个接口都要改：
+//   /v1/auth/profile        -> subscriptionStatus/premiumOption/subscriptionExpiresAt
+//   /v1/users/<id>/profile  -> user.premium（皇冠就看这个），以及 mdblist 的 pausedReason
+// 只改会员相关字段，其余原样放行；解析失败时原样返回。
 const $ = new Env("MovieParadise_Profile");
 
 let body = $response.body;
 try {
     const obj = JSON.parse(body);
     if (obj && typeof obj === "object") {
+        // ① auth/profile：会话级订阅状态
         if ("subscriptionStatus" in obj) obj.subscriptionStatus = "active";
         if ("premiumOption" in obj) obj.premiumOption = "lifetime";
         if ("subscriptionExpiresAt" in obj) obj.subscriptionExpiresAt = "2099-12-31T23:59:59.000Z";
+        // ② users/<id>/profile：个人页皇冠就看 user.premium
+        if (obj.user && typeof obj.user === "object" && "premium" in obj.user) {
+            obj.user.premium = "lifetime";
+        }
+        // ③ mdblist 同步的暂停原因（两处接口都有），会员时应为空
+        const md = obj.externalSync && obj.externalSync.mdblist;
+        if (md && "pausedReason" in md) md.pausedReason = null;
         body = JSON.stringify(obj);
         console.log("[MP] profile 会员状态已改写为 lifetime/active");
     }
