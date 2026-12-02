@@ -1,7 +1,7 @@
 /*************************************
 项目名称：RevenueCat 全能解锁 (2026 工业级重构版 · 修复版)
-版本：2026-11-29 08:37（精简发布版）
-规则：458 条精确规则（部分来自上游导入，标未核实）
+版本：2026-12-02 15:23（精简发布版）
+规则：449 条精确规则（部分来自上游导入，标未核实）
 行为：无本地规则时请求真实 offerings 反推权益名与 product id，从全部可用包各推
       一个候选名（去重，最多 4 个）+ token.pro 回退名，最多注 5 个名；注入的产品
       仍只有最优包一个；盲猜回退只注一个最可能权益名；终身写 non_subscriptions、
@@ -375,8 +375,8 @@ function httpGetJson(url, headers, onOk, onErr) {
     sub.subscriptions = sub.subscriptions || {};
     sub.entitlements = sub.entitlements || {};
     sub.non_subscriptions = sub.non_subscriptions || {};
-    // C3：first_seen / original_purchase_date 保留原值，缺失不伪造
-    // （此前缺失时默认补 3 年前日期，现删除；original_application_version 本就不补）
+    // C3：first_seen / original_purchase_date 保留原值，缺失时补 3 年前日期（origStr）；
+    // P2#11 已决议保留该回退（不改）；original_application_version 本就不补）
     sub.management_url = sub.management_url || "https://apps.apple.com/account/subscriptions";
 
     // 精准映射（数组保序；type 决定写 subscriptions 还是 non_subscriptions）
@@ -457,8 +457,6 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'imagex',        name: 'imagex.pro.ios',                                    id: 'imagex.pro.ios.lifetime',                    type: 'lifetime',     strict: false, verified: false },
         { match: 'procamera',     names: ['private_lightbox_entitlement','san_fran_entitlement','pro_camera_up_entitlement','procamera_full_entitlement'], id: 'com.cocologics.ProCamera.Up.Yearly', type: 'subscription', strict: false, verified: false },
         { match: 'neatnook',      name: 'com.neatnook.pro',                                  id: 'com.neatnook.pro.forever',                   type: 'lifetime',     strict: false, verified: false },
-        // pinduoduo（2026-11-18 修正：原 match 'jinduoduo' 为拼写错，bundle id 已核实 com.xunmeng.pinduoduo；product 'mobile_vip' 类型推断不明，暂按订阅注入，待核实）
-        { match: 'pinduoduo',     name: 'jinduoduoapp',                                      id: 'mobile_vip',                                  type: 'subscription', strict: false, verified: false },
         // Reheji.js 第一批（2026-10-31）：只借数据、逻辑不动；以下均未用真实响应核实。
         // bundle 区按 BID 精确匹配（最稳），listua 区按 UA 片段匹配
         { match: 'me.capilabs.sleep',           name: 'Capi - Sleep Factors Analysis Unlimited Access', id: 'me.capilabs.sleep.premium.lifetime',     type: 'lifetime',     strict: false, verified: false },
@@ -528,7 +526,6 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'becoming',                     name: 'Strength Pro',                           id: 'strength_membership_lifetime',                     type: 'lifetime', strict: true, verified: false },
         { match: 'Morphose',                     name: 'ProStandard',                            id: 'com.pixery.morphose.yearly',                       type: 'subscription', strict: false, verified: false },
         { match: 'Unfold',                       name: 'REDUCED_PRO_YEARLY',                     id: 'UNFOLD_PRO_YEARLY',                                type: 'subscription', strict: true, verified: false },
-        { match: 'Binsoo',                       name: 'vibe',                                   id: 'annual',                                           type: 'subscription', strict: true, verified: false },
         { match: 'ChatPub',                      name: 'Unlimited Access',                       id: 'conversationai.annual',                            type: 'subscription', strict: true, verified: false },
         { match: 'quitnow',                      name: 'pro_features',                           id: 'com.eaginsoftware.QuitNow.unlock_all_pro_features', type: 'subscription', strict: true, verified: false },
         { match: 'ChatBot',                      name: 'chatbot_annual',                         id: 'chatbot_annual',                                   type: 'subscription', strict: true, verified: false },
@@ -612,7 +609,6 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'design.yugen.Flow',      name: 'pro',                    id: 'design.yugen.Flow.Lifetime',                                type: 'lifetime',     strict: false, verified: false },
         { match: 'io.innerpeace.yiye',     name: 'Premium',                id: 'io.innerpeace.yiye.lifetime.forYearly',                     type: 'lifetime',     strict: false, verified: false },
         { match: 'me.xgmm.meallog',        names: GUESS_NAMES,             id: '202602071529',                                              type: 'lifetime',     strict: false, verified: false },
-        { match: 'me.xgmm.note',           name: 'one month',              id: '20250203',                                                  type: 'lifetime',     strict: false, verified: false },
         { match: 'moonbox.co.il.grow',     name: 'pro',                    id: 'moonbox.co.il.grow.lifetime.offer',                         type: 'lifetime',     strict: false, verified: false },
         { match: 'net.tengl.powertimer',   name: 'plus',                   id: 'powertimer.plus',                                           type: 'lifetime',     strict: false, verified: false },
         { match: 'tech.miidii.MDClock',    name: 'Entitlement.Pro',        id: 'tech.miidii.MDClock.pro',                                   type: 'lifetime',     strict: false, verified: false },
@@ -630,35 +626,30 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'apollo',                 name: 'all',                    id: 'com.ziheng.apollo.onetime',                                 type: 'lifetime',     strict: false, verified: false },
         { match: 'app/112',                name: 'Pro',                    id: 'com.wengqianshan.friends.pro',                              type: 'lifetime',     strict: false, verified: false },
         { match: 'app/38',                 name: 'Pro',                    id: 'com.wengqianshan.diet.pro',                                 type: 'lifetime',     strict: false, verified: false },
-        { match: 'APTV',                   name: 'Pro',                    id: 'com.kimen.aptvpro.lifetime',                                type: 'lifetime',     strict: false, verified: false },
         { match: 'Assembly',               name: 'premium_access',         id: 'com.pixite.assembly.1yearlyq',                              type: 'subscription', strict: false, verified: false },
         { match: 'Atomic',                 name: 'pro',                    id: 'ht_lifetime1',                                              type: 'lifetime',     strict: false, verified: false },
-        { match: 'Authenticator',          name: 'premium',                id: '2fa_standalone_lifetime',                                   type: 'lifetime',     strict: false, verified: false },
         { match: 'BabyCare',               name: 'pro',                    id: 'KiddoKeeper_38_LifeTime',                                   type: 'lifetime',     strict: false, verified: false },
         { match: 'bluredit',               name: 'Premium',                id: 'net.kaleidoscope.bluredit.premium1',                        type: 'subscription', strict: false, verified: false },
         { match: 'Boar',                   name: 'pro-iOS',                id: 'boar.yearly',                                               type: 'subscription', strict: false, verified: false },
         { match: 'BORD',                   name: 'pro_membership',         id: 'bord_plus_2499_lifetime',                                   type: 'lifetime',     strict: false, verified: false },
         { match: 'Brass',                  name: 'pro',                    id: 'brass.pro.annual',                                          type: 'subscription', strict: false, verified: false },
-        { match: 'Browser',                name: 'pro',                    id: 'pro_zoomable',                                              type: 'lifetime',     strict: false, verified: false },
-        { match: 'ByePhotos',              name: 'ByePhotos access',       id: 'com.panicbyte.byephotos.lifetime',                          type: 'lifetime',     strict: false, verified: false },
+        { match: 'Browser',                name: 'pro',                    id: 'pro_zoomable',                                              type: 'lifetime',     strict: true, verified: false },
         { match: 'CalculatorJ',            name: 'pro',                    id: 'com.calculatorx.lifetime',                                  type: 'lifetime',     strict: false, verified: false },
         { match: 'Calflow',                name: 'pro',                    id: 'kike.calflow.pro.lifetime',                                 type: 'lifetime',     strict: false, verified: false },
         { match: 'Carbon-iOS',             name: 'pro',                    id: 'carbon.unlockall',                                          type: 'lifetime',     strict: false, verified: false },
         { match: 'CardPhoto',              name: 'allaccess',              id: 'CardPhoto_Pro',                                             type: 'lifetime',     strict: false, verified: false },
-        { match: 'Charge',                 name: 'premium',                id: 'charge.iap.special',                                        type: 'lifetime',     strict: false, verified: false },
+        { match: 'Charge',                 name: 'premium',                id: 'charge.iap.special',                                        type: 'lifetime',     strict: true, verified: false },
         { match: 'ChatGPTApp',             name: 'Advanced',               id: 'com.palligroup.gpt3.yearlyyy',                              type: 'subscription', strict: false, verified: false },
         { match: 'ChatLLM',                name: 'Pro',                    id: 'com.curiouscreatorsco.ChatLLM.pro.lifetime.notrial.150_00', type: 'lifetime',     strict: false, verified: false },
         { match: 'Chatty',                 name: 'pro',                    id: 'chatty.yearly.1',                                           type: 'subscription', strict: false, verified: false },
         { match: 'Chat练口语',                name: 'Pro access',             id: 'com.tech.AiSpeak.All',                                      type: 'lifetime',     strict: false, verified: false },
-        { match: 'CircleTime',             name: 'Premium',                id: '000',                                                       type: 'lifetime',     strict: false, verified: false },
         { match: 'ClevCalc',               name: 'Premium',                id: 'com.dencreak.dlcalculator.iap.dlc_no_ads_permanent',        type: 'lifetime',     strict: false, verified: false },
         { match: 'Clipboard',              name: 'Premium',                id: 'Premium_0_99_1M_1MFree',                                    type: 'subscription', strict: false, verified: false },
         { match: 'CodeScanner',            name: 'pro',                    id: 'pro_forever_399',                                           type: 'lifetime',     strict: false, verified: false },
         { match: 'CollageMaker',           name: 'pro',                    id: 'com.livintis.collagemakerplus.yearly.1',                    type: 'subscription', strict: false, verified: false },
-        { match: 'Collect',                name: 'pro',                    id: 'com.revenuecat.product.yearly.ios',                         type: 'subscription', strict: false, verified: false },
         { match: 'Color Widgets',          name: 'pro',                    id: 'cw_1999_1y_3d0',                                            type: 'subscription', strict: false, verified: false },
         { match: 'ContextApp',             name: 'plus',                   id: 'context_1y',                                                type: 'lifetime',     strict: false, verified: false },
-        { match: 'Cookie',                 name: 'allaccess',              id: 'app.ft.Bookkeeping.lifetime',                               type: 'lifetime',     strict: false, verified: false },
+        { match: 'Cookie',                 name: 'allaccess',              id: 'app.ft.Bookkeeping.lifetime',                               type: 'lifetime',     strict: true, verified: false },
         { match: 'CountdownWidget',        name: 'pro',                    id: 'cd_lifetime',                                               type: 'lifetime',     strict: false, verified: false },
         { match: 'CPUMonitor',             name: 'Pro',                    id: 'com.mars.cpumonitor_removeAd',                              type: 'lifetime',     strict: false, verified: false },
         { match: 'Currency',               name: 'plus',                   id: 'com.jeffreygrossman.currencyapp.iap.plus',                  type: 'subscription', strict: false, verified: false },
@@ -679,7 +670,7 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'Email Me',               name: 'premium',                id: 'ventura.media.EmailMe.premium.lifetime',                    type: 'lifetime',     strict: false, verified: false },
         { match: 'EncryptNote',            name: 'Pro',                    id: 'com.gaapp.2019note.noAds',                                  type: 'lifetime',     strict: false, verified: false },
         { match: 'Erasee',                 name: 'pro',                    id: 'erasee.pro.lifetime',                                       type: 'lifetime',     strict: false, verified: false },
-        { match: 'EraseIt',                name: 'ProVersionLifeTime',     id: 'com.uzero.cn.eraseit.premium1.fromyear',                    type: 'lifetime',     strict: false, verified: false },
+        { match: 'EraseIt',                name: 'ProVersionLifeTime',     id: 'com.uzero.cn.eraseit.premium1.fromyear',                    type: 'subscription',     strict: false, verified: false },
         { match: 'Facebook',               name: 'pro',                    id: 'fb_pro_lifetime',                                           type: 'lifetime',     strict: false, verified: false },
         { match: 'fastdiet',               name: 'premium',                id: 'com.happy.fastdiet.forever',                                type: 'lifetime',     strict: false, verified: false },
         { match: 'fengling',               name: 'Pro',                    id: 'com.nocmt.fengling.NewLifetime',                            type: 'lifetime',     strict: false, verified: false },
@@ -689,11 +680,11 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'FoJiCam',                name: 'ProVersionLifeTime',     id: 'com.uzero.cn.fojicam.life2',                                type: 'lifetime',     strict: false, verified: false },
         { match: 'Fontsify',               name: 'pro',                    id: 'media.upstate.fontify.lifetime',                            type: 'lifetime',     strict: false, verified: false },
         { match: 'Food-Diary',             name: 'Premium',                id: 'fd_lifetime',                                               type: 'lifetime',     strict: false, verified: false },
-        { match: 'Free',                   name: 'pro',                    id: 'appspree_pro_lifetime',                                     type: 'lifetime',     strict: false, verified: false },
+        { match: 'Free',                   name: 'pro',                    id: 'appspree_pro_lifetime',                                     type: 'lifetime',     strict: true, verified: false },
         { match: 'FretTrainer',            name: 'pro_subscription',       id: 'frettrainer.sub.yearly.pro',                                type: 'subscription', strict: false, verified: false },
         { match: 'FRMD',                   name: 'all_access',             id: 'frmd_plus_999_lifetime',                                    type: 'lifetime',     strict: false, verified: false },
         { match: 'FruitMinder',            name: 'Premium',                id: 'com.bartozo.FruitMinder.lifetime',                          type: 'lifetime',     strict: false, verified: false },
-        { match: 'Gear',                   name: 'subscription',           id: 'com.gear.app.yearly',                                       type: 'subscription', strict: false, verified: false },
+        { match: 'Gear',                   name: 'subscription',           id: 'com.gear.app.yearly',                                       type: 'subscription', strict: true, verified: false },
         { match: 'GLPTracker',             name: 'Pro Access',             id: 'com.doseflow.glp1tracker.lifetime.premium',                 type: 'lifetime',     strict: false, verified: false },
         { match: 'GradientMusic',          name: 'Pro',                    id: 'com.gradient.vision.new.music.one.time.79',                 type: 'lifetime',     strict: false, verified: false },
         { match: 'GrowthPath',             name: 'Premium',                id: 'GrowthPath_IAP_Lifetime',                                   type: 'lifetime',     strict: false, verified: false },
@@ -733,7 +724,6 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'LiveCaption',            name: 'Plus',                   id: 'rc_0400_1m',                                                type: 'subscription', strict: false, verified: false },
         { match: 'LiveWallpaper',          name: 'Pro access',             id: 'com.tech.LiveWallpaper.ALL',                                type: 'lifetime',     strict: false, verified: false },
         { match: 'Loopsie',                name: 'pro-iOS',                id: 'com.gamelounge.loopsie.ios.one_time_l',                     type: 'lifetime',     strict: false, verified: false },
-        { match: 'LUTCamera',              name: 'ProVersionLifeTime',     id: 'com.uzero.funforcam.lifetimepurchase',                      type: 'lifetime',     strict: false, verified: false },
         { match: 'MagicTiles3',            name: 'VIP',                    id: 'com.pianoidols.vipsub.year.06',                             type: 'subscription', strict: false, verified: false },
         { match: 'maple_mobile',           name: 'premium',                id: 'mc_3000_12m',                                               type: 'subscription', strict: false, verified: false },
         { match: 'MatrixClock',            name: 'Premium',                id: 'com.lishaohui.matrixclock.lifetimesharing',                 type: 'lifetime',     strict: false, verified: false },
@@ -840,7 +830,7 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'streaks',                name: 'patron',                 id: 'com.andyworks.weather.yearlyPatron',                        type: 'subscription', strict: false, verified: false },
         { match: 'StudyAI',                name: 'premium_access',         id: 'Lifetime_PRO',                                              type: 'lifetime',     strict: false, verified: false },
         { match: 'stufflog',               name: 'pro_access',             id: 'com.dyl.thinglog.lifetime',                                 type: 'lifetime',     strict: false, verified: false },
-        { match: 'Subtrack',               name: 'pro',                    id: 'com.mohitnandwani.subtrack.subtrackpro.family',             type: 'lifetime',     strict: false, verified: false },
+        { match: 'Subtrack',               name: 'pro',                    id: 'com.mohitnandwani.subtrack.subtrackpro.family',             type: 'subscription',     strict: false, verified: false },
         { match: 'SwimApp',                name: 'pro_access',             id: 'com.dyl.swimnote.lifetime',                                 type: 'lifetime',     strict: false, verified: false },
         { match: 'Taio',                   name: 'full-version',           id: 'taio_1651_1y_2w0_std_v2',                                   type: 'subscription', strict: false, verified: false },
         { match: 'Tangerine',              name: 'Premium',                id: 'PremiumMonthly',                                            type: 'subscription', strict: false, verified: false },
@@ -851,7 +841,7 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'TimeFinder',             name: 'pro',                    id: 'com.lukememet.TimeFinder.Premium',                          type: 'lifetime',     strict: false, verified: false },
         { match: 'totowallet',             name: 'all',                    id: 'com.ziheng.totowallet.onetimepurchase',                     type: 'lifetime',     strict: false, verified: false },
         { match: 'Tracepad-iOS',           name: 'unlock',                 id: 'tracepad_unlock_all_gesture_5',                             type: 'lifetime',     strict: false, verified: false },
-        { match: 'Transfer',               name: 'pro',                    id: 'transfer_ios_premium_year_2022_1',                          type: 'subscription', strict: false, verified: false },
+        { match: 'Transfer',               name: 'pro',                    id: 'transfer_ios_premium_year_2022_1',                          type: 'subscription', strict: true, verified: false },
         { match: 'Translate - Talk Translator', name: 'Premium',                id: 'premiumAnnually',                                           type: 'subscription', strict: false, verified: false },
         { match: 'transmission_ui',        name: 'Premium',                id: '200002',                                                    type: 'subscription', strict: false, verified: false },
         { match: 'TripMemo',               name: 'pro',                    id: 'com.ningle.dailytracker.lifetime',                          type: 'lifetime',     strict: false, verified: false },
@@ -1172,7 +1162,7 @@ function httpGetJson(url, headers, onOk, onErr) {
     if (rule) {
         // 精确命中：按 type 只写一边；entitlement 支持 names 数组（候选集，未核实）或单个 name；
         // names 双权益（nameb）同样走 names 数组（id 用主 id，idb 未保留）
-        const entNames = rule.names || [rule.name];
+        const entNames = (rule.names || [rule.name]).slice(0, 5);
         injectedEntNames = entNames;
         matchedAppKey = rule.match;
         targetId = rule.id;
@@ -1277,7 +1267,7 @@ function httpGetJson(url, headers, onOk, onErr) {
         injectBlindGuess();
         finalizeInjection();
     };
-    // P0#3：无 setTimeout 的环境没有任何超时保护（httpGetJson 未给任何引擎传 timeout 参数），
+    // P0#3：无 setTimeout 的环境，超时保护只剩引擎内置超时（httpGetJson 已给 $task.fetch 传 timeout 参数），
     // QX 老版本异步请求无内置超时，卡住会 hang 住、$done 永不触发——直接放弃 offerings，走盲猜
     if (typeof setTimeout !== 'function') {
         console.log('[RC] 当前环境无 setTimeout，放弃 offerings，直接盲猜');
