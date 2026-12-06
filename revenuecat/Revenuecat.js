@@ -1,7 +1,7 @@
 /*************************************
 项目名称：RevenueCat 全能解锁 (2026 工业级重构版 · 修复版)
-版本：2026-12-06 13:54（精简发布版）
-规则：449 条精确规则（部分来自上游导入，标未核实）
+版本：2026-12-06 15:26（精简发布版）
+规则：448 条精确规则（部分来自上游导入，标未核实）
 行为：无本地规则时请求真实 offerings 反推权益名与 product id，只从最优包推导
       一个候选名 + token.pro 回退名，最多注 2 个名；注入的产品仍只有最优包一个；盲猜回退只注一个最可能权益名；终身写 non_subscriptions、
       订阅写 subscriptions；精确命中与 offerings 注入发通知（12h 节流）。
@@ -773,7 +773,6 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: 'Photo Cleaner',          name: 'premium',                id: 'com.monocraft.photocleaner.lifetime.3',                     type: 'lifetime',     strict: false, verified: false },
         { match: 'photography',            name: 'premium',                id: 'photography_sub_yearly_1',                                  type: 'subscription', strict: false, verified: false },
         { match: 'PhotoMapper',            name: 'premium',                id: 'photomapper_lifetime_1.99',                                 type: 'lifetime',     strict: false, verified: false },
-        { match: 'Photon',                 name: 'photon.paid',            id: 'photon.paid.onetime',                                       type: 'lifetime',     strict: true, verified: false },
         { match: 'Photoooo',               name: 'lifetime',               id: 'canoe_28_rnb_forever',                                      type: 'lifetime',     strict: false, verified: false },
         { match: 'PhotoRoom',              name: 'pro',                    id: 'com.background.pro.yearly',                                 type: 'subscription', strict: false, verified: false },
         { match: 'PhotoVault',             name: 'lifetime',               id: 'photovault.lifetime',                                       type: 'lifetime',     strict: false, verified: false },
