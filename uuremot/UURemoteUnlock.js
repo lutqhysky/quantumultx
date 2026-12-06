@@ -1,6 +1,6 @@
 /*************************************
 项目名称：UU远程解锁（网易 UU远程，api.nrd.nie.163.com）
-版本：2026-12-06 19:23
+版本：2026-12-06 19:34
 作者：@lutqhysky
 适用：Surge，type=http-response，配合 MySelf 模块的 [Script] 与 [MITM] 使用
 改写接口（2026-12-06 抓包核实，会话 2026-12-06-191011）：
@@ -15,10 +15,17 @@
     member_type 1=VIP会员、2=SVIP会员；member_display_status 1/2=会员态。
   - 商品：VIP 年卡 ¥238 / 连续包月 ¥24 / 月卡 ¥30；SVIP 年卡 ¥638 /
     连续包月 ¥88 / 月卡 ¥98，全部走 Apple IAP（uuyc.vip.*）。
+  - 2026-12-06 19:29 第三次抓包：账号已开通 3 天试用（user/info 的
+    member_trial_status=1，member_additional_desc="将于2026/12/09到期"；
+    试用接口回"试用资格已激活，无法重复领取"）。试用账号的 entitlements
+    里画质/帧率返回 null（表示不限）、码率上限 500000000；旧版脚本把 null
+    原样透传，画质/帧率选择器拿不到数组，远控仍跑免费档。本版改为 null 时
+    补实数组（帧率 [30,60,144]，画质 ["general","original"]）。
 未核实（推断，待实机验证后修正）：
   - 帧率 [30,60,144]：144 来自会员页权益对比表（"最高 144 帧"，2026-12-06
     实测截图）；60 是推断值（免费只给 30，VIP 中间档位名包里没出现过）。
-  - 画质 ["general"] 没敢填：VIP 档位名未知，乱填字符串可能让画质选择器出错。
+  - 画质 "original" 为推断：会员页写"4K 原画画质"，"original" 是对"原画"的
+    推断，未核实；若选择器里出现异常选项或选后无效，须按实测修正。
   - 码率/传输速度上限抬到 20000000 是推断值（免费：码率 8000000、
     文件传输 4000000、剪贴板传输 1600000、端口映射 64000000）。
   - 远控画面的实际清晰度/帧率可能还受服务端限制，客户端改写不一定能突破。
@@ -50,11 +57,16 @@ try {
             limit[k] = true;
           } else if (k === 'max_bitrate' || k === 'max_total_speed') {
             limit[k] = Math.max(v || 0, VIP_SPEED);
-          } else if (k === 'fps' && Array.isArray(v)) {
-            // 帧率：免费只给 [30]；144 见会员页权益对比（最高 144 帧），60 为推断中间档
-            limit[k] = Array.from(new Set(v.concat([60, 144])));
+          } else if (k === 'fps') {
+            // 帧率：免费 [30]；试用账号服务器返回 null（表示不限），须给实数组否则选择器无选项
+            const base = Array.isArray(v) && v.length ? v : [30];
+            limit[k] = Array.from(new Set(base.concat([60, 144])));
+          } else if (k === 'quality') {
+            // 画质：免费 ["general"]；试用账号服务器返回 null（表示不限），须给实数组
+            // "original" 为推断（会员页写"4K 原画画质"），待实机验证
+            const base = Array.isArray(v) && v.length ? v : ['general'];
+            limit[k] = Array.from(new Set(base.concat(['original'])));
           } else {
-            // quality ["general"] 等枚举原样保留，VIP 档位名未知，不乱填
             limit[k] = v;
           }
         }
