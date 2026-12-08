@@ -1,7 +1,7 @@
 /*************************************
 项目名称：RevenueCat 全能解锁 (2026 工业级重构版 · 修复版)
-版本：2026-12-06 21:40（精简发布版）
-规则：447 条精确规则（部分来自上游导入，标未核实）
+版本：2026-12-09 07:05（精简发布版）
+规则：448 条精确规则（部分来自上游导入，标未核实）
 行为：无本地规则时请求真实 offerings 反推权益名与 product id，只从最优包推导
       一个候选名 + token.pro 回退名，最多注 2 个名；注入的产品仍只有最优包一个；盲猜回退只注一个最可能权益名；终身写 non_subscriptions、
       订阅写 subscriptions；精确命中与 offerings 注入发通知（12h 节流）。
@@ -883,6 +883,9 @@ function httpGetJson(url, headers, onOk, onErr) {
         { match: '谜底黑胶',                   name: 'Entitlement.Pro',        id: 'tech.miidii.MDVinyl.lifetime',                              type: 'lifetime',     strict: false, verified: false },
         { match: '资源搬运大师',                 name: 'SaveTikYoutu_common',    id: 'LifetimeSubscription',                                      type: 'lifetime',     strict: false, verified: false },
         { match: '车票票',                    name: 'vip+watch_vip',          id: 'eticket_with_watch_life_a',                                 type: 'lifetime',     strict: false, verified: false },
+        // ninjatrial：entitlement unlimited_access、product com.saho.ninjatrial.lifetime（买断型），
+        // 数据取自上游 Reheji.js 2026-12-09 第十四轮比对新增（cm sjb）；尚未用 offerings/真实响应核实，待实机验证
+        { match: 'ninjatrial',    name: 'unlimited_access',   id: 'com.saho.ninjatrial.lifetime',  type: 'lifetime',     strict: false, verified: false },
     ];
 
     // 正则元字符转义；strict 模式加词边界，避免 'Law' 误杀 'Flawless'
