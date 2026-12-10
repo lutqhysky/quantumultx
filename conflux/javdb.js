@@ -2,7 +2,14 @@
 // 数据来源：JavDB（元数据：封面、评分、女优、标签、日期）
 // 播放来源：JavDB 本身没有正片，点播放时按顺序试 MissAV、Jable、123AV、AVgle，
 //          哪个能挖到真正的 m3u8 地址就返回哪条线路，全部在 Conflux 里播，不跳网页。
-// v1.0.2（2026-12-10）：v1.0.1 仍 No items 后的再查。
+// v1.1.0（2026-12-10）：改走 VPS 中转代理。
+//   直接抓 JavDB 在真机上被 Cloudflare 全拦（三个域名普通请求一律 403，
+//   v1.0.2 占位信号已证实），所以 VPS 上起了中转服务 conflux-javdb-proxy：
+//   用真浏览器抓页面、解析成干净 JSON，Conflux 只跟中转说话。
+//   中转地址 https://conflux-javdb.lutqhysky.kdns.fr（NPM 71，通配符证书 npm-10）。
+//   扩展先走中转（超时 60 秒，真浏览器首调慢），中转失败再直连一次兜底。
+//   注意：中转域名要在 Cloudflare 加 A 记录指向 113.20.1.118 才能在公网用，
+//   写本版时该记录还没有（1.1.1.1 查是 NXDOMAIN），加完记录即通。
 //   新查到的：三个域名（javdb.com / 581 / 582）用普通 HTTP 请求全是 Cloudflare 403，
 //   Cookie 有没有都一样；自家 RSSHub 的 JavDB 路由也 503。所以换镜像这条路走不通，
 //   Conflux 的普通请求过不了 Cloudflare 的浏览器验证是最大嫌疑。
@@ -37,10 +44,11 @@ definePackage({
   id: "conflux.javdb",
   title: "JavDB",
   description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.0.2",
+  version: "1.1.0",
   engine: 1,
   permissions: {
     network: [
+      "https://conflux-javdb.lutqhysky.kdns.fr",
       "https://javdb.com",
       "https://javdb581.com",
       "https://javdb582.com",
@@ -83,9 +91,20 @@ definePackage({
       load: async function (ctx, input) {
         var period = (input.params && input.params.period) || "daily";
         var category = (input.params && input.params.category) || "censored";
-        var path = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
+        var path = "/api/rankings?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
         try {
-          var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
+          var data = await fetchProxyJson(ctx, path);
+          if (data && data.items && data.items.length) {
+            console.log("JavDB widget: proxy items=" + data.items.length);
+            return { items: data.items };
+          }
+          console.log("JavDB widget: proxy 0 items, fallback direct");
+        } catch (e) {
+          console.log("JavDB widget: proxy failed: " + (e && e.message) + ", fallback direct");
+        }
+        var dPath = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
+        try {
+          var got = await fetchJavdbHtml(ctx, dPath, input, "movie-list");
           console.log("JavDB widget: host=" + got.host + " htmlLen=" + got.html.length);
           var items = parseJavdbList(ctx, got.html, got.host);
           console.log("JavDB widget: items=" + items.length);
@@ -113,7 +132,18 @@ definePackage({
           return { items: [] };
         }
         var host = javdbHost(input);
-        var path = "/search?q=" + encodeURIComponent(query) + "&f=all";
+        var q = encodeURIComponent(query);
+        try {
+          var data = await fetchProxyJson(ctx, "/api/search?q=" + q);
+          if (data && data.items && data.items.length) {
+            console.log("JavDB search: proxy items=" + data.items.length);
+            return { items: data.items };
+          }
+          console.log("JavDB search: proxy 0 items, fallback direct");
+        } catch (e) {
+          console.log("JavDB search: proxy failed: " + (e && e.message) + ", fallback direct");
+        }
+        var path = "/search?q=" + q + "&f=all";
         var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
         console.log("JavDB search: host=" + got.host + " htmlLen=" + got.html.length);
         var items = parseJavdbList(ctx, got.html, got.host);
@@ -132,8 +162,19 @@ definePackage({
         if (!parts.opaque) {
           return null;
         }
-        var path = "/v/" + encodeURIComponent(parts.opaque) + "?locale=zh";
-        var got = await fetchJavdbHtml(ctx, path, input, "movie-panel-info");
+        var path = "/api/detail?id=" + encodeURIComponent(parts.opaque) + "&code=" + encodeURIComponent(parts.code || "");
+        try {
+          var data = await fetchProxyJson(ctx, path);
+          if (data && data.title) {
+            console.log("JavDB detail: proxy ok");
+            return data;
+          }
+          console.log("JavDB detail: proxy no title, fallback direct");
+        } catch (e) {
+          console.log("JavDB detail: proxy failed: " + (e && e.message) + ", fallback direct");
+        }
+        var dPath = "/v/" + encodeURIComponent(parts.opaque) + "?locale=zh";
+        var got = await fetchJavdbHtml(ctx, dPath, input, "movie-panel-info");
         console.log("JavDB detail: host=" + got.host + " htmlLen=" + got.html.length);
         return parseJavdbDetail(ctx, got.html, got.host, parts);
       }
@@ -151,7 +192,18 @@ definePackage({
           return [];
         }
         var lines = [];
-        // 按顺序都试，哪个拿到地址就留哪条线；拿不到的静默跳过，不报错。
+        // 先走中转：中转用真浏览器抓播放站，Conflux 直接抓会被 Cloudflare 拦。
+        try {
+          var data = await fetchProxyJson(ctx, "/api/play?code=" + encodeURIComponent(code));
+          if (data && data.lines && data.lines.length) {
+            console.log("JavDB playback: proxy lines=" + data.lines.length);
+            return data.lines;
+          }
+          console.log("JavDB playback: proxy 0 lines, fallback direct");
+        } catch (e) {
+          console.log("JavDB playback: proxy failed: " + (e && e.message) + ", fallback direct");
+        }
+        // 直连兜底：按顺序都试，哪个拿到地址就留哪条线；拿不到的静默跳过，不报错。
         var missav = await tryMissav(ctx, code, input);
         lines = lines.concat(missav);
         var jable = await tryJable(ctx, code, input);
@@ -222,6 +274,27 @@ function httpHeaders(extra) {
     }
   }
   return headers;
+}
+
+// VPS 中转代理：用真浏览器抓页面再返回干净 JSON，Conflux 直接抓会被 Cloudflare 拦。
+var PROXY_HOST = "conflux-javdb.lutqhysky.kdns.fr";
+
+async function fetchProxyJson(ctx, path) {
+  var url = "https://" + PROXY_HOST + path;
+  var res = await ctx.http.get(url, {
+    headers: { Accept: "application/json" },
+    followRedirects: true,
+    timeoutMs: 60000
+  });
+  console.log("JavDB proxy: " + url + " status=" + (res && res.status));
+  if (!res || (res.status !== 200 && res.status !== 201)) {
+    throw new ExtensionError({ code: "unavailable", message: "中转返回 " + (res ? res.status : "无响应"), retryable: true });
+  }
+  var data = res.data;
+  if (typeof data === "string") {
+    return JSON.parse(data);
+  }
+  return data;
 }
 
 async function fetchHtml(ctx, url, extraHeaders) {
@@ -597,7 +670,7 @@ async function try123av(ctx, code, input) {
   if (!searchHtml) {
     return [];
   }
-  var m = searchHtml.match(/\/v\/([A-Za-z0-9_-]+)/);
+  var m = searchHtml.match(/\/cn\/v\/([A-Za-z0-9_-]+)/);
   if (!m) {
     return [];
   }
