@@ -2,7 +2,14 @@
 // 数据来源：JavDB（元数据：封面、评分、女优、标签、日期）
 // 播放来源：JavDB 本身没有正片，点播放时按顺序试 MissAV、Jable、123AV、AVgle，
 //          哪个能挖到真正的 m3u8 地址就返回哪条线路，全部在 Conflux 里播，不跳网页。
-// 实测依据（2026-12-10，测试番号 SSIS-703）：
+// v1.0.1（2026-12-10）：热榜在真机上显示 No items 的修复尝试。
+//   实测：榜单页本身结构没问题（抓到的真实榜单页有 60 条，本地解析能出 60 条），
+//   但机房 IP 用普通 HTTP 请求 JavDB 会被 Cloudflare 直接 403（25 字节），
+//   Conflux 的 ctx.http 是普通 HTTP 请求、过不了浏览器验证，所以 load 抛错就变 No items。
+//   本版改动：① 请求加 Cookie: over18=1；② 把 javdb581.com / javdb582.com
+//   也加进白名单，依次试三个域名，哪个返回带 movie-list 的真页面就用哪个；
+//   ③ 各处加 console.log（URL、状态码、HTML 长度、出几条），在 Conflux 调试页能看到。
+// v1.0.0 实测依据（2026-12-10，测试番号 SSIS-703）：
 //  - JavDB 搜索页 https://javdb.com/search?q=SSIS-703&f=all 可直接打开，
 //    结构为 div.movie-list > div.item，a.box href=/v/rmX0Pv，
 //    封面 https://c0.jdbstatic.com/covers/rm/rmX0Pv.jpg，评分 4.46（1613 人），日期 2023-05-10。
@@ -22,11 +29,13 @@ definePackage({
   id: "conflux.javdb",
   title: "JavDB",
   description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.0.0",
+  version: "1.0.1",
   engine: 1,
   permissions: {
     network: [
       "https://javdb.com",
+      "https://javdb581.com",
+      "https://javdb582.com",
       "https://missav.ws",
       "https://jable.tv",
       "https://123av.com",
@@ -64,12 +73,14 @@ definePackage({
         ]
       },
       load: async function (ctx, input) {
-        var host = javdbHost(input);
         var period = (input.params && input.params.period) || "daily";
         var category = (input.params && input.params.category) || "censored";
-        var url = "https://" + host + "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
-        var html = await fetchHtml(ctx, url);
-        return { items: parseJavdbList(ctx, html, host) };
+        var path = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
+        var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
+        console.log("JavDB widget: host=" + got.host + " htmlLen=" + got.html.length);
+        var items = parseJavdbList(ctx, got.html, got.host);
+        console.log("JavDB widget: items=" + items.length);
+        return { items: items };
       }
     },
     {
@@ -86,9 +97,12 @@ definePackage({
           return { items: [] };
         }
         var host = javdbHost(input);
-        var url = "https://" + host + "/search?q=" + encodeURIComponent(query) + "&f=all";
-        var html = await fetchHtml(ctx, url);
-        return { items: parseJavdbList(ctx, html, host) };
+        var path = "/search?q=" + encodeURIComponent(query) + "&f=all";
+        var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
+        console.log("JavDB search: host=" + got.host + " htmlLen=" + got.html.length);
+        var items = parseJavdbList(ctx, got.html, got.host);
+        console.log("JavDB search: items=" + items.length);
+        return { items: items };
       }
     },
     {
@@ -102,10 +116,10 @@ definePackage({
         if (!parts.opaque) {
           return null;
         }
-        var host = javdbHost(input);
-        var url = "https://" + host + "/v/" + encodeURIComponent(parts.opaque) + "?locale=zh";
-        var html = await fetchHtml(ctx, url);
-        return parseJavdbDetail(ctx, html, host, parts);
+        var path = "/v/" + encodeURIComponent(parts.opaque) + "?locale=zh";
+        var got = await fetchJavdbHtml(ctx, path, input, "movie-panel-info");
+        console.log("JavDB detail: host=" + got.host + " htmlLen=" + got.html.length);
+        return parseJavdbDetail(ctx, got.html, got.host, parts);
       }
     },
     {
@@ -171,7 +185,8 @@ function httpHeaders(extra) {
   var headers = {
     "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
     "Accept-Language": "zh-CN,zh;q=0.9",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Cookie": "over18=1"
   };
   if (extra) {
     for (var k in extra) {
@@ -183,6 +198,7 @@ function httpHeaders(extra) {
 
 async function fetchHtml(ctx, url, extraHeaders) {
   var res = await ctx.http.get(url, { headers: httpHeaders(extraHeaders), followRedirects: true, timeoutMs: 20000 });
+  console.log("JavDB http: " + url + " status=" + (res && res.status) + " len=" + (res && typeof res.data === "string" ? res.data.length : "?"));
   if (!res || (res.status !== 200 && res.status !== 201)) {
     var code = "unavailable";
     if (res && res.status === 429) {
@@ -197,6 +213,41 @@ async function fetchHtml(ctx, url, extraHeaders) {
     data = JSON.stringify(data);
   }
   return data;
+}
+
+// 依次试 JavDB 主站和两个镜像，哪个返回带 marker 的真页面就用哪个。
+// Conflux 的 ctx.http 是普通请求，某个域名被 Cloudflare 挡（403）时就换下一个。
+async function fetchJavdbHtml(ctx, path, input, marker) {
+  var first = javdbHost(input);
+  var hosts = [first];
+  ["javdb.com", "javdb581.com", "javdb582.com"].forEach(function (h) {
+    if (hosts.indexOf(h) === -1) {
+      hosts.push(h);
+    }
+  });
+  var lastErr = null;
+  var lastHtml = "";
+  var lastHost = first;
+  for (var i = 0; i < hosts.length; i++) {
+    var host = hosts[i];
+    var url = "https://" + host + path;
+    try {
+      var html = await fetchHtml(ctx, url);
+      lastHtml = html;
+      lastHost = host;
+      if (html.indexOf(marker) !== -1) {
+        return { html: html, host: host };
+      }
+      console.log("JavDB http: " + host + " no marker " + marker + ", try next");
+    } catch (e) {
+      lastErr = e;
+      console.log("JavDB http: " + host + " failed: " + (e && e.message));
+    }
+  }
+  if (lastHtml) {
+    return { html: lastHtml, host: lastHost };
+  }
+  throw lastErr || new ExtensionError({ code: "unavailable", message: "JavDB 三个域名都没拿到页面", retryable: true });
 }
 
 async function fetchText(ctx, url, extraHeaders) {
