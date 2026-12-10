@@ -2,6 +2,14 @@
 // 数据来源：JavDB（元数据：封面、评分、女优、标签、日期）
 // 播放来源：JavDB 本身没有正片，点播放时按顺序试 MissAV、Jable、123AV、AVgle，
 //          哪个能挖到真正的 m3u8 地址就返回哪条线路，全部在 Conflux 里播，不跳网页。
+// v1.0.2（2026-12-10）：v1.0.1 仍 No items 后的再查。
+//   新查到的：三个域名（javdb.com / 581 / 582）用普通 HTTP 请求全是 Cloudflare 403，
+//   Cookie 有没有都一样；自家 RSSHub 的 JavDB 路由也 503。所以换镜像这条路走不通，
+//   Conflux 的普通请求过不了 Cloudflare 的浏览器验证是最大嫌疑。
+//   另外一个嫌疑是缓存：widget 缓存 3600 秒，第一次失败的空结果可能被缓存 1 小时，
+//   重装后马上重加小组件仍命中旧缓存。本版：缓存改 300 秒；load 失败时不再抛空，
+//   而是返回占位那一条 SSIS-703——如果小组件只显示 SSIS-703，就证明是取数据被拦；
+//   如果显示真榜单，就是好了；如果还是 No items，就是缓存或加载根本没跑起来。
 // v1.0.1（2026-12-10）：热榜在真机上显示 No items 的修复尝试。
 //   实测：榜单页本身结构没问题（抓到的真实榜单页有 60 条，本地解析能出 60 条），
 //   但机房 IP 用普通 HTTP 请求 JavDB 会被 Cloudflare 直接 403（25 字节），
@@ -29,7 +37,7 @@ definePackage({
   id: "conflux.javdb",
   title: "JavDB",
   description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.0.1",
+  version: "1.0.2",
   engine: 1,
   permissions: {
     network: [
@@ -58,7 +66,7 @@ definePackage({
         { name: "period", title: "榜单周期", type: "select", default: "daily", options: [{ value: "daily", title: "日榜" }, { value: "weekly", title: "周榜" }, { value: "monthly", title: "月榜" }] },
         { name: "category", title: "分类", type: "select", default: "censored", options: [{ value: "censored", title: "有码" }, { value: "uncensored", title: "无码" }, { value: "western", title: "欧美" }] }
       ],
-      cache: { ttlSeconds: 3600 },
+      cache: { ttlSeconds: 300 },
       placeholderData: {
         items: [
           {
@@ -76,11 +84,19 @@ definePackage({
         var period = (input.params && input.params.period) || "daily";
         var category = (input.params && input.params.category) || "censored";
         var path = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
-        var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
-        console.log("JavDB widget: host=" + got.host + " htmlLen=" + got.html.length);
-        var items = parseJavdbList(ctx, got.html, got.host);
-        console.log("JavDB widget: items=" + items.length);
-        return { items: items };
+        try {
+          var got = await fetchJavdbHtml(ctx, path, input, "movie-list");
+          console.log("JavDB widget: host=" + got.host + " htmlLen=" + got.html.length);
+          var items = parseJavdbList(ctx, got.html, got.host);
+          console.log("JavDB widget: items=" + items.length);
+          if (items.length) {
+            return { items: items };
+          }
+          console.log("JavDB widget: parsed 0 items, return placeholder as signal");
+        } catch (e) {
+          console.log("JavDB widget: failed: " + (e && e.message));
+        }
+        return { items: placeholderItems() };
       }
     },
     {
@@ -151,6 +167,18 @@ definePackage({
 });
 
 // ---------- 通用 ----------
+
+function placeholderItems() {
+  return [{
+    ref: { source: "custom", id: "rmX0Pv|SSIS-703", mediaType: "movie" },
+    title: "SSIS-703 激揉み！激突き！激いじり！Jcupブルンブルン揺れまくり神乳大痙攣3本番 凪ひかる",
+    subtitle: "2023-05-10",
+    rating: 4.46,
+    releaseDate: "2023-05-10",
+    genre: "單體作品",
+    images: { poster: "https://c0.jdbstatic.com/covers/rm/rmX0Pv.jpg" }
+  }];
+}
 
 function javdbHost(input) {
   var host = input.params && input.params.javdbHost;
