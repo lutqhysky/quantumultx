@@ -2,6 +2,16 @@
 // 数据来源：JavDB（元数据：封面、评分、女优、标签、日期）
 // 播放来源：JavDB 本身没有正片，点播放时按顺序试 MissAV、Jable、123AV、AVgle，
 //          哪个能挖到真正的 m3u8 地址就返回哪条线路，全部在 Conflux 里播，不跳网页。
+// v1.1.1（2026-12-10）：播放走 HLS 中转。
+//   热榜/搜索/详情通了，但点播放一直卡“解析媒体...”：m3u8 本身没问题，
+//   VPS 出口能拿到 Jable 真 playlist（57KB，AES-128 分片），但 iPhone 上
+//   Surge 走 VPS 出口时同一地址每次只回约 6KB（Cloudflare 403 错误页量级）。
+//   所以中转 /api/play 先从 VPS 出口预检每条线路，能拿到真 playlist 的才保留，
+//   url 改写成 https://conflux-javdb.lutqhysky.kdns.fr/api/hls/playlist.m3u8?...，
+//   playlist 里的分片/key 再重写成 /api/hls-media/...，播放器全程走中转拿数据。
+//   MissAV 的 surrit m3u8 在机房 IP 上直接 403，预检通不过，直接丢掉。
+//   扩展侧：中转返回的线路已经是中转地址，fetchProxyJson 原样透传，不再改写；
+//   直连兜底的线路保持原样不动。
 // v1.1.0（2026-12-10）：改走 VPS 中转代理。
 //   直接抓 JavDB 在真机上被 Cloudflare 全拦（三个域名普通请求一律 403，
 //   v1.0.2 占位信号已证实），所以 VPS 上起了中转服务 conflux-javdb-proxy：
@@ -44,7 +54,7 @@ definePackage({
   id: "conflux.javdb",
   title: "JavDB",
   description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.1.0",
+  version: "1.1.1",
   engine: 1,
   permissions: {
     network: [
@@ -193,6 +203,8 @@ definePackage({
         }
         var lines = [];
         // 先走中转：中转用真浏览器抓播放站，Conflux 直接抓会被 Cloudflare 拦。
+        // v1.1.1：中转返回的线路已经是 HLS 中转地址（/api/hls/playlist.m3u8?...），
+        // 这里原样透传，不要再改写；headers 已由中转服务端自己加。
         try {
           var data = await fetchProxyJson(ctx, "/api/play?code=" + encodeURIComponent(code));
           if (data && data.lines && data.lines.length) {
