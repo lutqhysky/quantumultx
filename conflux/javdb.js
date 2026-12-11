@@ -2,6 +2,13 @@
 // 数据来源：JavDB（元数据：封面、评分、女优、标签、日期）
 // 播放来源：JavDB 本身没有正片，点播放时按顺序试 MissAV、Jable、123AV、AVgle，
 //          哪个能挖到真正的 m3u8 地址就返回哪条线路，全部在 Conflux 里播，不跳网页。
+// v1.2.0（2026-12-11）：首页小组件加全屏列表入口。
+//   Dashboard 只展示模板能容纳的前几条（poster-grid 手机两行 6 张），
+//   热榜数据本身有 60 条；看全部走 widget 标题箭头打开全屏 list——
+//   widget 声明 headerIntent: "list" + ref，包里加 type: "list" 扩展
+//   （style: "grid" 海报墙，search 指向同包搜索）。list 顶部三段
+//   日榜/周榜/月榜，默认段跟小组件实例的 period 参数走，分类仍用
+//   实例的 category 参数。JavDB 热榜实测无分页，一页 60 条全返回。
 // v1.1.1（2026-12-10）：播放走 HLS 中转。
 //   热榜/搜索/详情通了，但点播放一直卡“解析媒体...”：m3u8 本身没问题，
 //   VPS 出口能拿到 Jable 真 playlist（57KB，AES-128 分片），但 iPhone 上
@@ -54,7 +61,7 @@ definePackage({
   id: "conflux.javdb",
   title: "JavDB",
   description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.1.1",
+  version: "1.2.0",
   engine: 1,
   permissions: {
     network: [
@@ -79,6 +86,10 @@ definePackage({
       id: "rankings",
       title: "JavDB 热榜",
       template: "poster-grid",
+      // 标题箭头打开全屏列表：App 拿这个 ref 在同源包里找 accepts 匹配
+      // 且有 style 的 list 扩展（就是下面 id "main" 那个）。
+      headerIntent: "list",
+      ref: { source: "custom", id: "javdb-list", mediaType: "movie" },
       params: [
         { name: "javdbHost", title: "JavDB 域名", type: "text", default: "javdb.com", description: "主站打不开时可改成镜像，如 javdb36.com" },
         { name: "period", title: "榜单周期", type: "select", default: "daily", options: [{ value: "daily", title: "日榜" }, { value: "weekly", title: "周榜" }, { value: "monthly", title: "月榜" }] },
@@ -99,33 +110,53 @@ definePackage({
         ]
       },
       load: async function (ctx, input) {
+        // 第一页已返回全部 60 条；带 page 再调是“展开全部”式的重复调用，
+        // 回空避免重复条目（看全部走标题箭头的全屏 list）。
+        if (input.page) {
+          return { items: [] };
+        }
         var period = (input.params && input.params.period) || "daily";
         var category = (input.params && input.params.category) || "censored";
-        var path = "/api/rankings?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
-        try {
-          var data = await fetchProxyJson(ctx, path);
-          if (data && data.items && data.items.length) {
-            console.log("JavDB widget: proxy items=" + data.items.length);
-            return { items: data.items };
-          }
-          console.log("JavDB widget: proxy 0 items, fallback direct");
-        } catch (e) {
-          console.log("JavDB widget: proxy failed: " + (e && e.message) + ", fallback direct");
+        var items = await fetchRankingsItems(ctx, input, period, category);
+        if (items.length) {
+          return { items: items };
         }
-        var dPath = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
-        try {
-          var got = await fetchJavdbHtml(ctx, dPath, input, "movie-list");
-          console.log("JavDB widget: host=" + got.host + " htmlLen=" + got.html.length);
-          var items = parseJavdbList(ctx, got.html, got.host);
-          console.log("JavDB widget: items=" + items.length);
-          if (items.length) {
-            return { items: items };
-          }
-          console.log("JavDB widget: parsed 0 items, return placeholder as signal");
-        } catch (e) {
-          console.log("JavDB widget: failed: " + (e && e.message));
-        }
+        console.log("JavDB widget: 0 items, return placeholder as signal");
         return { items: placeholderItems() };
+      }
+    },
+    {
+      type: "list",
+      id: "main",
+      title: "JavDB 热榜",
+      style: "grid",
+      accepts: { sources: ["custom"], mediaTypes: ["movie"] },
+      search: { id: "main" },
+      cache: { ttlSeconds: 300 },
+      tabs: async function (ctx, input) {
+        var period = (input.params && input.params.period) || "daily";
+        if (period !== "daily" && period !== "weekly" && period !== "monthly") {
+          period = "daily";
+        }
+        return {
+          tabs: [
+            { id: "daily", title: "日榜" },
+            { id: "weekly", title: "周榜" },
+            { id: "monthly", title: "月榜" }
+          ],
+          default: period
+        };
+      },
+      load: async function (ctx, input) {
+        // 热榜无分页，一页 60 条全返回，不给 next；第二页调用回空防重复。
+        if (input.page) {
+          return { items: [] };
+        }
+        var period = input.tab || (input.params && input.params.period) || "daily";
+        var category = (input.params && input.params.category) || "censored";
+        var items = await fetchRankingsItems(ctx, input, period, category);
+        console.log("JavDB list: period=" + period + " category=" + category + " items=" + items.length);
+        return { items: items };
       }
     },
     {
@@ -307,6 +338,33 @@ async function fetchProxyJson(ctx, path) {
     return JSON.parse(data);
   }
   return data;
+}
+
+// 热榜取数：widget 和全屏 list 共用同一条路——先走中转，中转失败或
+// 0 条再直连 JavDB 兜底；两边都拿不到就回空数组，widget 自己换占位信号。
+async function fetchRankingsItems(ctx, input, period, category) {
+  var path = "/api/rankings?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
+  try {
+    var data = await fetchProxyJson(ctx, path);
+    if (data && data.items && data.items.length) {
+      console.log("JavDB rankings: proxy items=" + data.items.length);
+      return data.items;
+    }
+    console.log("JavDB rankings: proxy 0 items, fallback direct");
+  } catch (e) {
+    console.log("JavDB rankings: proxy failed: " + (e && e.message) + ", fallback direct");
+  }
+  var dPath = "/rankings/movies?p=" + encodeURIComponent(period) + "&t=" + encodeURIComponent(category);
+  try {
+    var got = await fetchJavdbHtml(ctx, dPath, input, "movie-list");
+    console.log("JavDB rankings: host=" + got.host + " htmlLen=" + got.html.length);
+    var items = parseJavdbList(ctx, got.html, got.host);
+    console.log("JavDB rankings: items=" + items.length);
+    return items;
+  } catch (e) {
+    console.log("JavDB rankings: failed: " + (e && e.message));
+    return [];
+  }
 }
 
 async function fetchHtml(ctx, url, extraHeaders) {
