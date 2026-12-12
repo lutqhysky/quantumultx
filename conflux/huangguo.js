@@ -16,8 +16,9 @@
 definePackage({
   id: "conflux.huangguo",
   title: "黄果短剧",
-  description: "黄果短剧：首页、排行榜、发现、漫剧、短剧、原创；点开选集播放。",
-  version: "1.0.0",
+  description: "黄果短剧：排行榜、漫剧、短剧、原创；点开选集播放。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/huangguo.png",
   engine: 1,
   permissions: {
     network: [

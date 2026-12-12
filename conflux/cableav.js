@@ -17,8 +17,9 @@
 definePackage({
   id: "conflux.cableav",
   title: "CableAV",
-  description: "CableAV 查片：最近更新、探花、国内片商、自拍流出、网红直播、OnlyFans、女优；点播走站内流。",
-  version: "1.0.0",
+  description: "CableAV：探花、国产片商、自拍流出、网红直播、OnlyFans、女优。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/cableav.png",
   engine: 1,
   permissions: {
     network: [

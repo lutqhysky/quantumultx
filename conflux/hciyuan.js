@@ -17,8 +17,9 @@
 definePackage({
   id: "conflux.hciyuan",
   title: "H次元",
-  description: "H次元查片：里番、同人动画、里番合集；点播走站内流（中转优先）。",
-  version: "1.0.0",
+  description: "H次元：里番、同人动画、里番合集；点开选集播放。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/hciyuan.png",
   engine: 1,
   permissions: {
     network: [

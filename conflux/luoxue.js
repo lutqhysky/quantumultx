@@ -21,8 +21,9 @@
 definePackage({
   id: "conflux.luoxue",
   title: "洛雪TV",
-  description: "洛雪TV：热榜、电影、电视剧、动漫；搜索选集播放。",
-  version: "1.0.0",
+  description: "洛雪TV：影视热榜、电影、电视剧、动漫；搜索选集播放。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/luoxue.png",
   engine: 1,
   permissions: {
     network: [

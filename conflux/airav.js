@@ -22,8 +22,9 @@
 definePackage({
   id: "conflux.airav",
   title: "AirAV 瘋AV",
-  description: "AirAV 瘋AV 查片：最新、今日热门、中文、巨乳、人妻、女优；点播走站内流（国内镜像直链优先）。",
-  version: "1.0.0",
+  description: "AirAV 瘋AV：最新、今日热门、中文、巨乳、人妻、女优；默认全长线。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/airav.png",
   engine: 1,
   permissions: {
     network: [

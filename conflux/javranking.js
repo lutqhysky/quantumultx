@@ -19,8 +19,9 @@
 definePackage({
   id: "conflux.javranking",
   title: "JavRanking",
-  description: "JavRanking 挑片榜单：全站神作、本周热播、JAVDB TOP250、DMM/JavLibrary 月榜、女优战力；详情带磁力，点播走 Jable 线。",
-  version: "1.0.0",
+  description: "JavRanking 挑片榜单：全站神作、TOP250、月榜、女优战力；详情带磁力。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/javranking.png",
   engine: 1,
   permissions: {
     network: [

@@ -18,8 +18,9 @@
 definePackage({
   id: "conflux.jinman",
   title: "禁漫天堂",
-  description: "禁漫天堂查片：3D动漫、H动漫、AI短剧、国产视频、日本AV、无码流出、高清AV、同人热播；点播走站内流（直链优先）。",
-  version: "1.0.0",
+  description: "禁漫天堂：3D动漫、H动漫、国产视频、日本AV、无码流出、同人热播。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/jinman.png",
   engine: 1,
   permissions: {
     network: [

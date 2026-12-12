@@ -18,8 +18,9 @@
 definePackage({
   id: "conflux.missavt",
   title: "MissAVt",
-  description: "MissAVt 查片：最新更新、本周热门、中文字幕、无码破解、FC2、国产传媒；点播走站内流（中转线优先）。",
-  version: "1.0.0",
+  description: "MissAVt：最新更新、本周热门、中文字幕、无码破解、FC2、国产传媒。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/missavt.png",
   engine: 1,
   permissions: {
     network: [

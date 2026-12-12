@@ -16,8 +16,9 @@
 definePackage({
   id: "conflux.rouvod",
   title: "肉视频",
-  description: "肉视频查片：國產AV、麻豆傳媒、OnlyFans、自拍流出、探花、日本；点播走站内流（直链优先）。",
-  version: "1.0.0",
+  description: "肉视频：国产AV、麻豆传媒、OnlyFans、自拍流出、探花、日本。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/rouvod.png",
   engine: 1,
   permissions: {
     network: [

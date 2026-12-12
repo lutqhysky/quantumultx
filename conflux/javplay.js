@@ -20,8 +20,9 @@
 definePackage({
   id: "conflux.javplay",
   title: "JavPlay",
-  description: "JavPlay 查片：最新、热门、中文、巨乳、人妻、中出、女优；点播走站内流（国内镜像直链优先）。",
-  version: "1.0.0",
+  description: "JavPlay：最新、热门、中文、巨乳、人妻、女优；默认全长线播放。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/javplay.png",
   engine: 1,
   permissions: {
     network: [

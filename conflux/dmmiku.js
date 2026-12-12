@@ -25,7 +25,8 @@ definePackage({
   id: "conflux.dmmiku",
   title: "动漫MIKU",
   description: "动漫MIKU：新番、完结、热门新番、热门完结；点开选集播放。",
-  version: "1.0.0",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/dmmiku.png",
   engine: 1,
   permissions: {
     network: [

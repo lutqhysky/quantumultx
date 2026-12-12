@@ -26,8 +26,9 @@
 definePackage({
   id: "conflux.javrate",
   title: "Javrate",
-  description: "Javrate 查片：最新更新、搜番号/女優、看封面评分；点播走站内高清流。",
-  version: "1.1.0",
+  description: "Javrate 鉴黄师：最新、中文字幕、无码破解、女优片单；点播看高清流。",
+  version: "1.1.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/javrate.png",
   engine: 1,
   permissions: {
     network: [

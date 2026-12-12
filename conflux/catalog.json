@@ -1,0 +1,248 @@
+{
+  "format": 1,
+  "title": "小不点扩展合集",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 15 个扩展，一次订阅全装好。",
+  "updated": "2026-12-12T07:21:04Z",
+  "packages": [
+    {
+      "id": "<javdb不透明ID>|<番号>",
+      "title": "JavDB",
+      "description": "JavDB 查片：热榜、搜番号、评分磁力；点播放走 Jable 线看全片。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/javdb.png",
+      "version": "1.2.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/javdb.js"
+    },
+    {
+      "id": "<详情 uuid>|<番号>",
+      "title": "Javrate",
+      "description": "Javrate 鉴黄师：最新、中文字幕、无码破解、女优片单；点播看高清流。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/javrate.png",
+      "version": "1.1.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/javrate.js"
+    },
+    {
+      "id": "<详情数字 id>",
+      "title": "CableAV",
+      "description": "CableAV：探花、国产片商、自拍流出、网红直播、OnlyFans、女优。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/cableav.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/cableav.js"
+    },
+    {
+      "id": "<drama 数字 id>",
+      "title": "黄果短剧",
+      "description": "黄果短剧：排行榜、漫剧、短剧、原创；点开选集播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/huangguo.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/huangguo.js"
+    },
+    {
+      "id": "<slug>",
+      "title": "二矿动漫",
+      "description": "二矿动漫：推荐、全部、热血、战斗、搞笑、治愈、悬疑、科幻。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/2rk.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/2rk.js"
+    },
+    {
+      "id": "<数字 id>",
+      "title": "动漫巴士",
+      "description": "动漫巴士：国产、日本、欧美动漫和动漫电影；点开选集播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/dm84.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/dm84.js"
+    },
+    {
+      "id": "<番号>",
+      "title": "JavPlay",
+      "description": "JavPlay：最新、热门、中文、巨乳、人妻、女优；默认全长线播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/javplay.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/javplay.js"
+    },
+    {
+      "id": "<cuid>",
+      "title": "肉视频",
+      "description": "肉视频：国产AV、麻豆传媒、OnlyFans、自拍流出、探花、日本。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/rouvod.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/rouvod.js"
+    },
+    {
+      "id": "conflux.luoxue",
+      "title": "洛雪TV",
+      "description": "洛雪TV：影视热榜、电影、电视剧、动漫；搜索选集播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/luoxue.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/luoxue.js"
+    },
+    {
+      "id": "<详情数字id>",
+      "title": "禁漫天堂",
+      "description": "禁漫天堂：3D动漫、H动漫、国产视频、日本AV、无码流出、同人热播。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/jinman.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/jinman.js"
+    },
+    {
+      "id": "<文章数字id>",
+      "title": "H次元",
+      "description": "H次元：里番、同人动画、里番合集；点开选集播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/hciyuan.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/hciyuan.js"
+    },
+    {
+      "id": "<数字id>|<番号>",
+      "title": "JavRanking",
+      "description": "JavRanking 挑片榜单：全站神作、TOP250、月榜、女优战力；详情带磁力。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/javranking.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/javranking.js"
+    },
+    {
+      "id": "<slug>",
+      "title": "MissAVt",
+      "description": "MissAVt：最新更新、本周热门、中文字幕、无码破解、FC2、国产传媒。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/missavt.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/missavt.js"
+    },
+    {
+      "id": "<hid>",
+      "title": "AirAV 瘋AV",
+      "description": "AirAV 瘋AV：最新、今日热门、中文、巨乳、人妻、女优；默认全长线。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/airav.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/airav.js"
+    },
+    {
+      "id": "<数字 id>",
+      "title": "动漫MIKU",
+      "description": "动漫MIKU：新番、完结、热门新番、热门完结；点开选集播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/dmmiku.png",
+      "version": "1.0.1",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/dmmiku.js"
+    }
+  ]
+}

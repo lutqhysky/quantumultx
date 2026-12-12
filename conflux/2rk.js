@@ -17,8 +17,9 @@
 definePackage({
   id: "conflux.2rk",
   title: "二矿动漫",
-  description: "二矿动漫：推荐、全部、热血、战斗、搞笑、治愈、悬疑、科幻；点开选集播放。",
-  version: "1.0.0",
+  description: "二矿动漫：推荐、全部、热血、战斗、搞笑、治愈、悬疑、科幻。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/2rk.png",
   engine: 1,
   permissions: {
     network: [

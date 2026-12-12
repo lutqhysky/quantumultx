@@ -60,8 +60,9 @@
 definePackage({
   id: "conflux.javdb",
   title: "JavDB",
-  description: "JavDB 查片：搜番号、看热榜、看封面评分；点播放试 MissAV、Jable、123AV、AVgle。",
-  version: "1.2.0",
+  description: "JavDB 查片：热榜、搜番号、评分磁力；点播放走 Jable 线看全片。",
+  version: "1.2.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/javdb.png",
   engine: 1,
   permissions: {
     network: [

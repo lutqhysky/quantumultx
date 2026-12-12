@@ -21,8 +21,9 @@
 definePackage({
   id: "conflux.dm84",
   title: "动漫巴士",
-  description: "动漫巴士：国产动漫、日本动漫、欧美动漫、动漫电影；点开选集播放。",
-  version: "1.0.0",
+  description: "动漫巴士：国产、日本、欧美动漫和动漫电影；点开选集播放。",
+  version: "1.0.1",
+  icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/dm84.png",
   engine: 1,
   permissions: {
     network: [
