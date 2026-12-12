@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 20 个扩展，一次订阅全装好。",
-  "updated": "2026-12-12T13:35:36Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 21 个扩展，一次订阅全装好。",
+  "updated": "2026-12-12T14:20:36Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -319,6 +319,22 @@
         "playback"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/baipiao.js"
+    },
+    {
+      "id": "conflux.kanju",
+      "title": "看剧AI",
+      "description": "看剧AI：电视剧、电影、动漫、综艺、韩剧、日剧、短剧；搜索选集，多源双线播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/kanju.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/kanju.js"
     }
   ]
 }
