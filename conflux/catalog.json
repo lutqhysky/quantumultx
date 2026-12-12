@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 19 个扩展，一次订阅全装好。",
-  "updated": "2026-12-12T08:54:50Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 18 个扩展，一次订阅全装好。",
+  "updated": "2026-12-12T08:55:30Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -255,22 +255,6 @@
         "subtitle"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/subtitle.js"
-    },
-    {
-      "id": "conflux.youtube",
-      "title": "YouTube",
-      "description": "YouTube：爱吃橙子的申公豹频道视频，另可搜索全站；中转播放。",
-      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/youtube.png",
-      "version": "1.0.0",
-      "engine": 1,
-      "types": [
-        "widget",
-        "search",
-        "list",
-        "detail",
-        "playback"
-      ],
-      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/youtube.js"
     },
     {
       "id": "conflux.caiji",
