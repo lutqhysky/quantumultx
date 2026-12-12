@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 22 个扩展，一次订阅全装好。",
-  "updated": "2026-12-12T23:47:13Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 23 个扩展，一次订阅全装好。",
+  "updated": "2026-12-12T23:50:41Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -351,6 +351,22 @@
         "playback"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/ltx.js"
+    },
+    {
+      "id": "conflux.radio",
+      "title": "电台随身听",
+      "description": "电台随身听：全国 384 个广播电台，新闻、音乐、交通、文艺；点开直接听。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/radio.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/radio.js"
     }
   ]
 }
