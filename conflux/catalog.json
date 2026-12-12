@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 15 个扩展，一次订阅全装好。",
-  "updated": "2026-12-12T07:25:45Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 18 个扩展，一次订阅全装好。",
+  "updated": "2026-12-12T07:56:51Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -243,6 +243,50 @@
         "playback"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/dmmiku.js"
+    },
+    {
+      "id": "conflux.subtitle",
+      "title": "中文字幕",
+      "description": "中文字幕：播电影电视剧时自动搜射手网中文字幕，播放器字幕列表里选。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/subtitle.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "subtitle"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/subtitle.js"
+    },
+    {
+      "id": "conflux.youtube",
+      "title": "YouTube",
+      "description": "YouTube：爱吃橙子的申公豹频道视频，另可搜索全站；中转播放。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/youtube.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/youtube.js"
+    },
+    {
+      "id": "conflux.caiji",
+      "title": "采集站合集",
+      "description": "采集站合集：17 个 MacCMS 采集站，小组件选站、分类浏览、全站搜索。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/caiji.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/caiji.js"
     }
   ]
 }
