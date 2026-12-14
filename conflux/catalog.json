@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 24 个扩展，一次订阅全装好。",
-  "updated": "2026-12-14T11:46:48Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 25 个扩展，一次订阅全装好。",
+  "updated": "2026-12-14T12:13:41Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -383,6 +383,22 @@
         "playback"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/mythav.js"
+    },
+    {
+      "id": "conflux.novideo",
+      "title": "NO视频",
+      "description": "NO视频：电影、欧美剧、日剧、韩剧、泰剧、动画；搜索选集，点播放看全片。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/novideo.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/novideo.js"
     }
   ]
 }
