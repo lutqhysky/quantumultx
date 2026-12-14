@@ -1,6 +1,8 @@
-// Conflux 扩展包：弹幕（B站）
+// Conflux 扩展包：弹幕（聚合+B站）
 // 播放器弹幕服务：播片时 App 把标题、季集交给 match，扩展经
-// VPS 中转按标题匹配 B站番剧/影视，comments 返回弹幕 cue。
+// VPS 中转按标题匹配弹幕，comments 返回弹幕 cue。
+// v1.1.0（2026-12-14）：接自建聚合 danmu-api（腾讯/爱奇艺/
+// 优酷/芒果/B站等），影视覆盖补齐，B站直连兜底。
 // 无必填参数，安装后自动启用一份（Conflux 文档 danmu）。
 // v1.0.0（2026-12-14）：首版。源实测：弹弹play API 要
 // appId/appSecret（无 key 回 403，不注册账号不用）；B站免登录
@@ -12,8 +14,8 @@
 definePackage({
 id: "conflux.danmu",
 title: "弹幕",
-description: "弹幕：播动漫影视时自动匹配B站弹幕，播放器弹幕列表里选。",
-version: "1.0.0",
+description: "弹幕：播动漫影视时自动匹配腾讯/爱奇艺/优酷/芒果/B站弹幕，播放器弹幕列表里选。",
+version: "1.1.0",
 icon: "https://conflux-javdb.lutqhysky.kdns.fr/icons/danmu.png",
 engine: 1,
 permissions: {
@@ -26,7 +28,7 @@ extensions: [
 {
 type: "danmu",
 id: "main",
-title: "弹幕（B站）",
+title: "弹幕（聚合）",
 cache: { ttlSeconds: 3600},
 match: async function (ctx, input) {
 var q = buildQuery(input);
@@ -72,17 +74,20 @@ return [];
 },
 comments: async function (ctx, input) {
 var ep = input.episode || (input.match && input.match.episode);
-var cid = ep && ep.id? String(ep.id).replace(/^cid:/, ""): "";
-if (!/^\d+$/.test(cid)) return [];
+var epId = ep && ep.id? String(ep.id): "";
+var cid = epId.replace(/^cid:/, "");
+var isAgg = /^agg:\d+$/.test(epId);
+if (!isAgg && !/^\d+$/.test(cid)) return [];
 try {
-var path = "/api/danmu/comments?cid=" + encodeURIComponent(cid);
+var path = isAgg? "/api/danmu/comments?ep=" + encodeURIComponent(epId)
+: "/api/danmu/comments?cid=" + encodeURIComponent(cid);
 if (input.segment) {
 if (typeof input.segment.start === "number") path += "&start=" + input.segment.start;
 if (typeof input.segment.end === "number") path += "&end=" + input.segment.end;
 }
 var data = await fetchProxyJson(ctx, path);
 var cues = (data && data.cues) || [];
-console.log("danmu comments: cid=" + cid + " cues=" + cues.length);
+console.log("danmu comments: ep=" + epId + " cues=" + cues.length);
 return cues;
 } catch (e) {
 console.log("danmu comments failed: " + (e && e.message));
