@@ -2,7 +2,7 @@
   "format": 1,
   "title": "小不点扩展合集",
   "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 28 个扩展，一次订阅全装好。",
-  "updated": "2026-12-15T11:56:04Z",
+  "updated": "2026-12-15T12:12:22Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -405,7 +405,7 @@
       "title": "奈菲影视",
       "description": "奈菲影视：电影、电视剧、动漫、综艺；搜索选集，点播放看全片。",
       "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/nfys.png",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "engine": 1,
       "types": [
         "widget",
