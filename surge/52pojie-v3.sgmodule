@@ -1,0 +1,12 @@
+#!name=吾爱破解签到v2
+#!desc=打开吾爱破解 (52pojie.cn) 任意页面时自动签到（任务页有 WAF 验证，纯脚本过不去，只能借浏览器签）；每天 21:00 若还没签成会通知提醒打开一次论坛。
+#!author=lutqhysky
+#!category=签到
+
+[Script]
+吾爱破解注入签到 = type=http-response,pattern=^https://www\.52pojie\.cn/($|\?|forum\.php|home\.php|thread-|forum-),requires-body=1,max-size=1048576,script-update-interval=86400,script-path=https://raw.githubusercontent.com/lutqhysky/quantumultx/refs/heads/mylove/surge/52pojie-sign.js?v=20261215b
+吾爱破解签到结果 = type=http-request,pattern=^https://www\.52pojie\.cn/52pojie-sign-result,requires-body=0,max-size=0,script-update-interval=86400,script-path=https://raw.githubusercontent.com/lutqhysky/quantumultx/refs/heads/mylove/surge/52pojie-sign.js?v=20261215b
+吾爱破解签到提醒 = type=cron,cronexp=0 21 * * *,wake-system=1,timeout=60,script-update-interval=86400,script-path=https://raw.githubusercontent.com/lutqhysky/quantumultx/refs/heads/mylove/surge/52pojie-sign.js?v=20261215b
+
+[MITM]
+hostname = %APPEND% www.52pojie.cn
