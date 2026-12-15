@@ -44,12 +44,12 @@ if (url.includes("52pojie-sign-result")) {
   const headers = $response.headers || {};
   const ct = headers["Content-Type"] || headers["content-type"] || "";
   let body = $response.body || "";
-  if (ct.includes("text/html") && body.includes("</body>") && !body.includes("52pojie-sign-result")) {
+  if (body.includes("</body>") && !body.includes("52pojie-sign-result")) {
     const js = `<script>(function(){
       try {
         var today = new Date().toDateString();
-        if (localStorage.getItem("52pojie_sign_day") === today) return;
-        localStorage.setItem("52pojie_sign_day", today);
+        if (localStorage.getItem("52pojie_sign_day_v2") === today) return;
+        localStorage.setItem("52pojie_sign_day_v2", today);
         fetch("/home.php?mod=task&do=apply&id=2", {credentials:"include"})
           .then(function(r){ return r.arrayBuffer(); })
           .then(function(buf){
@@ -62,11 +62,11 @@ if (url.includes("52pojie-sign-result")) {
             else if (/需要先登录|先登录|请登录/.test(t)) r = "login";
             else if (/访问验证|wzws-waf|安全验证/.test(t)) r = "waf";
             if (r === "login" || r === "waf" || r === "unknown") {
-              localStorage.removeItem("52pojie_sign_day");
+              localStorage.removeItem("52pojie_sign_day_v2");
             }
             fetch("/52pojie-sign-result?r=" + r, {credentials:"include"}).catch(function(){});
           })
-          .catch(function(){ localStorage.removeItem("52pojie_sign_day"); });
+          .catch(function(){ localStorage.removeItem("52pojie_sign_day_v2"); });
       } catch(e) {}
     })();</script>`;
     body = body.replace("</body>", js + "</body>");
