@@ -1,78 +1,83 @@
 /*
- * 吾爱破解 (52pojie.cn) 每日签到 - Surge 版
+ * 吾爱破解 (52pojie.cn) 每日签到 - Surge 版 v2
  *
- * 用法:
- * 1. 启用模块后, 在浏览器打开 https://www.52pojie.cn/home.php 登录账号,
- *    收到「写入 Cookie 成功」通知即完成抓取.
- * 2. 之后每天 9:00 自动签到 (带 0-180 秒随机延迟), 结果发通知.
- * 3. 论坛会强制掉登录, Cookie 大约一周失效; 收到「Cookie 失效」通知后,
- *    重新打开上面那个页面登录一次即可自动刷新 Cookie, 不用改任何配置.
+ * 背景: 论坛任务页有 WAF (创宇盾) 双层验证 (JS 挑战 + 图形验证码),
+ * 纯脚本请求过不去, 只有真实浏览器能过. 所以改为浏览器内签到:
  *
- * 签到走 Discuz 任务系统: home.php?mod=task&do=apply&id=2 (每日签到任务).
- * 流程参考 NobyDa 的 52pojie 脚本, 本文件为干净重写, 无混淆、无第三方请求,
- * Cookie 只存在 Surge 本地持久化存储里.
+ * 1. 你打开论坛任意页面时, 模块往页面注入一小段 JS, 由浏览器自己
+ *    发出签到请求 (每天只发一次, 结果用 Surge 通知告诉你).
+ * 2. 每天 21:00 检查: 今天还没签成的话通知提醒你打开一次论坛.
+ *
+ * 不抓 Cookie、不存账号密码, 签到请求只发往 52pojie.cn 本站.
  */
 
-const COOKIE_KEY = "52pojie_cookie";
-const COOKIE_TIME_KEY = "52pojie_cookie_time";
-const SIGN_URL = "https://www.52pojie.cn/home.php?mod=task&do=apply&id=2";
-const UA =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0";
+const LAST_SIGN_KEY = "52pojie_last_sign_date";
+
+function todayStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+}
 
 function notify(body) {
   $notification.post("吾爱破解签到", "", body);
 }
 
-if (typeof $request !== "undefined") {
-  // http-request 模式: 抓 Cookie
-  const cookie =
-    ($request.headers && ($request.headers["Cookie"] || $request.headers["cookie"])) || "";
-  if (cookie.includes("_auth=")) {
-    $persistentStore.write(cookie, COOKIE_KEY);
-    const last = Number($persistentStore.read(COOKIE_TIME_KEY) || 0);
-    if (!last || Date.now() - last >= 6 * 3600 * 1000) {
-      $persistentStore.write(String(Date.now()), COOKIE_TIME_KEY);
-      notify("写入 Cookie 成功 🎉 明天 9 点起自动签到");
-    }
-  }
-  $done({});
-} else {
-  // cron 模式: 签到
-  const cookie = $persistentStore.read(COOKIE_KEY) || "";
-  if (!cookie.includes("_auth=")) {
-    notify("还没抓到 Cookie ‼️ 打开 52pojie.cn/home.php 登录一次");
-    $done();
+const url = typeof $request !== "undefined" ? $request.url || "" : "";
+
+if (url.includes("52pojie-sign-result")) {
+  // 浏览器注入 JS 回报签到结果
+  const m = url.match(/[?&]r=([a-z]+)/);
+  const r = m ? m[1] : "unknown";
+  if (r === "success" || r === "already") {
+    $persistentStore.write(todayStr(), LAST_SIGN_KEY);
+    notify(r === "success" ? "签到成功 🎉" : "今天已签过 ⚠️");
+  } else if (r === "login") {
+    notify("登录失效 ‼️ 在论坛重新登录一次, 下次打开页面会自动签");
+  } else if (r === "waf") {
+    notify("被 WAF 拦了 ‼️ 手动打开任务页签一次, 或把这条发给小不点");
   } else {
-    const delay = Math.floor(Math.random() * 180) * 1000;
-    setTimeout(() => {
-      $httpClient.get(
-        {
-          url: SIGN_URL,
-          headers: {
-            Cookie: cookie,
-            "User-Agent": UA,
-            Referer: "https://www.52pojie.cn/home.php?mod=task",
-          },
-        },
-        (error, response, data) => {
-          const today = `${new Date().getMonth() + 1}月${new Date().getDate()}日`;
-          if (error) {
-            notify(`${today} 签到失败 ‼️ 网络错误: ${error}`);
-          } else if (/恭喜您|已完成|ÒÑÍê³É/.test(data || "")) {
-            // 后一个是 GBK 页面被按 Latin1 解码时的「已完成」乱码形态
-            notify(`${today} 签到成功 🎉`);
-          } else if (/下期再来|您已|已经申请|已申请|ÄúÒÑ/.test(data || "")) {
-            notify(`${today} 今天已签过 ⚠️`);
-          } else if (/需要先登录|先登录|请登录|ÏÈµÇ¼/.test(data || "")) {
-            notify("Cookie 失效 ‼️ 打开 52pojie.cn/home.php 重新登录一次即可自动刷新");
-          } else if (response && response.status === 403) {
-            notify(`${today} 签到失败 ⚠️ 服务器返回 403, 可能暂停签到或触发防护`);
-          } else {
-            notify(`${today} 签到结果未知 ‼️ 论坛页面可能改版, 把这条通知发给小不点看看`);
-          }
-          $done();
-        }
-      );
-    }, delay);
+    notify("签到结果未知 ‼️ 把这条通知发给小不点看看");
   }
+  $done({ response: { status: 204, headers: {}, body: "" } });
+} else if (typeof $response !== "undefined") {
+  // http-response: 往论坛页面注入签到 JS
+  const headers = $response.headers || {};
+  const ct = headers["Content-Type"] || headers["content-type"] || "";
+  let body = $response.body || "";
+  if (ct.includes("text/html") && body.includes("</body>") && !body.includes("52pojie-sign-result")) {
+    const js = `<script>(function(){
+      try {
+        var today = new Date().toDateString();
+        if (localStorage.getItem("52pojie_sign_day") === today) return;
+        localStorage.setItem("52pojie_sign_day", today);
+        fetch("/home.php?mod=task&do=apply&id=2", {credentials:"include"})
+          .then(function(r){ return r.arrayBuffer(); })
+          .then(function(buf){
+            var t;
+            try { t = new TextDecoder("gbk").decode(buf); }
+            catch(e) { t = new TextDecoder().decode(buf); }
+            var r = "unknown";
+            if (/恭喜您|已完成/.test(t)) r = "success";
+            else if (/下期再来|您已|已经申请|已申请/.test(t)) r = "already";
+            else if (/需要先登录|先登录|请登录/.test(t)) r = "login";
+            else if (/访问验证|wzws-waf|安全验证/.test(t)) r = "waf";
+            if (r === "login" || r === "waf" || r === "unknown") {
+              localStorage.removeItem("52pojie_sign_day");
+            }
+            fetch("/52pojie-sign-result?r=" + r, {credentials:"include"}).catch(function(){});
+          })
+          .catch(function(){ localStorage.removeItem("52pojie_sign_day"); });
+      } catch(e) {}
+    })();</script>`;
+    body = body.replace("</body>", js + "</body>");
+    $done({ body });
+  } else {
+    $done({});
+  }
+} else {
+  // cron 21:00: 今天没签成则提醒
+  if ($persistentStore.read(LAST_SIGN_KEY) !== todayStr()) {
+    notify("今天还没签到 ⚠️ 打开一次吾爱破解论坛任意页面即可自动签");
+  }
+  $done();
 }
