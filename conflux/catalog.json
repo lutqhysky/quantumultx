@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": "小不点扩展合集",
-  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 32 个扩展，一次订阅全装好。",
-  "updated": "2026-12-19T12:05:28Z",
+  "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 33 个扩展，一次订阅全装好。",
+  "updated": "2026-12-19T15:17:28Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -495,6 +495,22 @@
         "playback"
       ],
       "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/aniyan.js"
+    },
+    {
+      "id": "conflux.ikisoda",
+      "title": "Ikisoda",
+      "description": "Ikisoda：最新、热门、高评分、巨乳、中出、人妻、黑丝；搜番号，点播放看全片。",
+      "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/ikisoda.png",
+      "version": "1.0.0",
+      "engine": 1,
+      "types": [
+        "widget",
+        "search",
+        "list",
+        "detail",
+        "playback"
+      ],
+      "url": "https://raw.githubusercontent.com/lutqhysky/quantumultx/mylove/conflux/ikisoda.js"
     },
     {
       "id": "conflux.danmu",
