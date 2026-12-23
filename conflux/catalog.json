@@ -2,7 +2,7 @@
   "format": 1,
   "title": "小不点扩展合集",
   "description": "JavDB、Javrate、JavPlay、MissAVt、AirAV、禁漫、H次元、洛雪TV、黄果、二矿、动漫巴士、动漫MIKU 等 39 个扩展，一次订阅全装好。",
-  "updated": "2026-12-22T12:21:24Z",
+  "updated": "2026-12-23T09:59:48Z",
   "packages": [
     {
       "id": "conflux.javdb",
@@ -151,9 +151,9 @@
     {
       "id": "conflux.jinman",
       "title": "禁漫天堂",
-      "description": "禁漫天堂：3D动漫、H动漫、国产视频、日本AV、无码流出、同人热播。",
+      "description": "禁漫天堂：3D动漫、H动漫、AI短剧选集、国产视频、日本AV、无码流出、高清AV、同人热播。",
       "icon": "https://conflux-javdb.lutqhysky.kdns.fr/icons/jinman.png",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "engine": 1,
       "types": [
         "widget",
