@@ -58,6 +58,19 @@
     while ((m = re.exec(text)) !== null) {
       add(m[0], '');
     }
+    // 3. 草榴 rmdown 链接（原 Miniflux 脚本 t66y/magnet.js 的 parseT66y，2026-12-27 迁入）：
+    // hash 参数末 40 位即 info hash，直接拼磁链
+    var rmLinks = root.querySelectorAll('a[href*="rmdown.com/link.php"]');
+    for (var k = 0; k < rmLinks.length; k++) {
+      var href = rmLinks[k].getAttribute('href') || '';
+      var hm = href.match(/rmdown\.com\/link\.php\?hash=([a-zA-Z0-9]+)/i);
+      if (hm && hm[1].length >= 40) {
+        add('magnet:?xt=urn:btih:' + hm[1].slice(-40).toUpperCase(), '');
+      }
+    }
+    // 4. 【驗證全碼】兜底（原 parseVerifyHash）：帖子只有 40 位 hash 时拼磁链
+    var vm = text.match(/【驗[證证]全[碼码]】\s*[：:]\s*([a-fA-F0-9]{40})/);
+    if (vm) add('magnet:?xt=urn:btih:' + vm[1].toUpperCase(), '');
     var out = [];
     for (var j = 0; j < order.length; j++) out.push(byHash[order[j]]);
     return out;
