@@ -124,6 +124,8 @@ if (body) {
 
 function handleAllMagnets(html, safe) {
   if (!html) return html;
+  html = stripJavdbAds(html);
+  html = parseJavdbMagnets(html, safe);
   html = parseJavBus(html, safe);
   html = parseT66y(html, safe);
   html = parsePlainMagnets(html, safe);
@@ -226,7 +228,7 @@ function parsePlainMagnets(html, safe) {
   // 暂存已生成的卡片（HTML 注释形式），避免重复处理卡片内的磁链；
   // 注释会被切分器视为"标签"而自然跳过
   const stash = [];
-  html = html.replace(/(<div data-mag[\s\S]*?<\/div>|<pre data-magsafe>[\s\S]*?<\/pre>)/gi, (m) => {
+  html = html.replace(/(<div data-mag[\s\S]*?<\/div>|<pre data-magsafe[^>]*>[\s\S]*?<\/pre>)/gi, (m) => {
     stash.push(m);
     return '<!--MAGSTASH' + (stash.length - 1) + '-->';
   });
@@ -259,4 +261,32 @@ function parseVerifyHash(html, safe) {
   if (html.toLowerCase().indexOf('btih:' + hash) !== -1) return html;
   const magnetUrl = 'magnet:?xt=urn:btih:' + hash.toUpperCase();
   return html + cardBuilder(safe)(magnetUrl);
+}
+
+// === 5. JavDB 广告剥离 + 磁力链接卡片化（2026-12-27，FreshRSS/SmartRSS 读 JavDB 排行） ===
+// RSSHub 抓的 JavDB 详情正文里带广告块（data-ad-id / sda-content / jdbstatic ads 图），
+// 磁力是 <a href="magnet:..."> 链接型，parsePlainMagnets 只处理文本节点够不着。
+function stripJavdbAds(html) {
+  if (!html) return html;
+  // 广告容器整块删（data-controller="ad-rotation" 或 sda-content，内部无嵌套 div）
+  html = html.replace(/<div[^>]*(?:data-controller="ad-rotation"|sda-content)[^>]*>[\s\S]*?<\/div>/gi, '');
+  // 残留广告链接整段删
+  html = html.replace(/<a[^>]*data-ad-(?:id|rotation-target)[^>]*>[\s\S]*?<\/a>/gi, '');
+  // 残留广告图删
+  html = html.replace(/<img[^>]*jdbstatic\.com\/ads\/[^>]*>/gi, '');
+  return html;
+}
+function parseJavdbMagnets(html, safe) {
+  if (!html || html.indexOf('href="magnet:') === -1 && html.indexOf("href='magnet:") === -1) return html;
+  const buildCard = cardBuilder(safe);
+  // 磁力条目块：data-type="magnet" 的 div，整块换成卡片（带文件名/大小标签文字）
+  html = html.replace(/<div[^>]*data-type="magnet"[^>]*>[\s\S]*?(?:class="buttons"|data-sanitized-class="buttons")[\s\S]*?<\/div>\s*<\/div>/gi, (block) => {
+    const m = block.match(/href="(magnet:\?[^"]+)"/i);
+    if (!m) return block;
+    return buildCard(m[1].replace(/&amp;/gi, '&'));
+  });
+  // 兜底：剩余裸 <a href="magnet:"> 链接换卡片（锚内含嵌套标签也处理）
+  html = html.replace(/<a[^>]*href="(magnet:\?xt=urn:btih:[a-zA-Z0-9]{40}[^"]*)"[^>]*>[\s\S]*?<\/a>/gi,
+    (full, magnet) => full.indexOf('点此调用') !== -1 ? full : buildCard(magnet.replace(/&amp;/gi, '&')));
+  return html;
 }
