@@ -138,8 +138,20 @@
     contentEl.insertBefore(panel, contentEl.firstChild);
   }
 
+  // 隐藏 JavDB 广告块（RSS 正文里带 data-ad-id / sda-content / jdbstatic ads 图）
+  function hideAds() {
+    var ads = document.querySelectorAll('a[data-ad-id],a[data-ad-rotation-target],[data-controller="ad-rotation"],.sda-content');
+    for (var i = 0; i < ads.length; i++) ads[i].style.display = 'none';
+    var imgs = document.querySelectorAll('img[src*="jdbstatic.com/ads/"]');
+    for (var j = 0; j < imgs.length; j++) {
+      var p = imgs[j].closest ? imgs[j].closest('a') : null;
+      (p || imgs[j]).style.display = 'none';
+    }
+  }
+
   // 扫描全页文章
   function scan() {
+    hideAds();
     var fluxes = document.querySelectorAll('.flux');
     if (fluxes.length) {
       for (var i = 0; i < fluxes.length; i++) {
