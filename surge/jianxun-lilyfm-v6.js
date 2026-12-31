@@ -5,7 +5,7 @@ function done() { $done({}); }
 try {
   const now = Date.now();
   const last = parseInt($persistentStore.read("jianxun_last_sync") || "0");
-  if (now - last < 10 * 60 * 1000) { done(); }
+  if (now - last < 2 * 60 * 1000) { done(); }
   else {
     $persistentStore.write(String(now), "jianxun_last_sync");
     const headers = Object.assign({}, $request.headers);
